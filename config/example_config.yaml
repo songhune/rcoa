@@ -1,0 +1,110 @@
+# ============================================
+# R-CoA v3 Configuration Template
+# ============================================
+# Edit the paths and parameters below for your dataset
+
+experiment:
+  name: my_rcoa_model
+  description: 'R-CoA v3 training on custom data'
+  checkpoint_dir: checkpoints/my_model
+  results_dir: results/my_model
+
+# ============================================
+# Model Architecture
+# ============================================
+model:
+  # Base encoder model (any HuggingFace model)
+  base_model: FacebookAI/xlm-roberta-large
+
+  # Embedding dimensions for anchor and KG heads
+  projection_dim: 256          # Each head: 256-dim (total: 512-dim)
+  dropout: 0.1
+  use_layer_norm: true
+
+  # Encoder freezing (recommended for stability)
+  freeze_encoder: true         # Freeze base model weights
+  use_lora: true              # Use LoRA for efficient fine-tuning
+  lora_r: 8                   # LoRA rank (8-16 recommended)
+  lora_alpha: 16              # LoRA scaling factor
+
+  # Loss weights (adjust based on your use case)
+  lambda_infonce: 1.0         # Cross-lingual/semantic alignment
+  lambda_transe: 1.0          # Knowledge graph triplets
+  lambda_multihop: 0.1        # Multi-hop reasoning (optional)
+  lambda_forget: 0.01         # Forgetting regularization (optional)
+
+  # Multi-hop reasoning (optional)
+  enable_multihop: true
+  num_reasoning_layers: 2
+
+# ============================================
+# Data Paths (CHANGE THESE!)
+# ============================================
+data:
+  # Main training data (anchor-positive pairs)
+  train_path: data/splits/train.jsonl
+  val_path: data/splits/val.jsonl
+  test_path: data/splits/test.jsonl
+
+  # Knowledge graph triplets (optional, for Stage 2)
+  kg_triplets_path: data/kg_triplets.json
+  relation_vocab_path: data/relation_vocab.json
+
+# ============================================
+# Training Parameters
+# ============================================
+training:
+  # Staged training epochs
+  stage1_epochs: 3            # Anchor head pre-training
+  stage2_epochs: 3            # KG head training
+  stage3_epochs: 2            # Joint fine-tuning
+
+  # Batch settings (adjust based on GPU memory)
+  batch_size: 32              # Reduce if OOM (16, 8, etc.)
+  gradient_accumulation_steps: 1
+
+  # Learning rates
+  learning_rate: 2.0e-05      # Stage 1 & 2
+  stage3_lr: 5.0e-06          # Stage 3 (lower for stability)
+
+  # Optimization
+  warmup_ratio: 0.1           # 10% of training for warmup
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+
+  # Logging and checkpointing
+  logging_steps: 50
+  save_steps: 500
+  eval_steps: 500
+
+  # DataLoader
+  num_workers: 4
+
+  # TransE-specific
+  margin: 1.0                 # TransE margin loss
+  temperature: 0.1            # InfoNCE temperature
+
+  # Mixed precision (recommended)
+  fp16: true
+
+# ============================================
+# Anti-Collapse Mechanisms (Optional)
+# ============================================
+anti_collapse:
+  enable: false               # Enable if you observe collapse
+  separation_loss_weight: 0.1
+  diversity_loss_weight: 0.01
+  min_separation_threshold: 0.1
+
+# ============================================
+# Advanced Settings (Usually Don't Need to Change)
+# ============================================
+advanced:
+  seed: 42
+  ddp_find_unused_parameters: false
+  gradient_checkpointing: false  # Enable to reduce memory usage
+
+  # Early stopping for Stage 2
+  enable_early_stopping: false
+  early_stopping_patience: 10
+  grad_norm_threshold: 1e-4

@@ -1,0 +1,72 @@
+experiment:
+  name: rcoa_v3_improved
+  description: 'R-CoA v3 Improved: More epochs + larger batch + better temperature'
+  checkpoint_dir: checkpoints/rcoa_v3_improved
+  results_dir: results/rcoa_v3_improved
+
+model:
+  base_model: FacebookAI/xlm-roberta-large
+  projection_dim: 256  # Each head: 256-dim, combined: 512-dim
+  dropout: 0.1
+  use_layer_norm: true
+
+  # Encoder freezing (stability)
+  freeze_encoder: true
+  use_lora: true
+  lora_r: 8
+  lora_alpha: 16
+
+  # Loss weights
+  lambda_infonce: 1.0
+  lambda_transe: 1.0
+  lambda_multihop: 0.1
+  lambda_forget: 0.01  # Forgetting regularization
+
+  # Multi-hop reasoning
+  enable_multihop: true
+  num_reasoning_layers: 2
+
+data:
+  train_path: data/splits/train_triplets_enriched.jsonl
+  kg_triplets_path: data/kg_triplets.json
+  relation_vocab_path: data/relation_vocab.json
+
+training:
+  # Stage 1: Anchor head pre-training (INCREASED from 3)
+  stage1_epochs: 10
+
+  # Stage 2: KG head training (INCREASED from 3)
+  stage2_epochs: 10
+
+  # Stage 3: Joint fine-tuning (INCREASED from 2)
+  stage3_epochs: 5
+
+  # Common training settings (IMPROVED)
+  batch_size: 16  # INCREASED from 4 → 15 in-batch negatives
+  gradient_accumulation_steps: 4  # Effective batch: 64 per GPU
+  learning_rate: 2.0e-05
+  warmup_steps: 500
+  logging_steps: 100
+  save_steps: 500
+  num_workers: 4
+
+  # TransE settings
+  margin: 1.0
+  temperature: 0.1  # INCREASED from 0.07 (softer similarity)
+
+  # Mixed precision
+  fp16: true
+
+# Changes from original:
+# 1. stage1_epochs: 3 → 10
+# 2. stage2_epochs: 3 → 10
+# 3. stage3_epochs: 2 → 5
+# 4. batch_size: 4 → 16
+# 5. gradient_accumulation_steps: 2 → 4
+# 6. temperature: 0.07 → 0.1
+#
+# Expected improvements:
+# - More epochs: Better convergence
+# - Larger batch: More in-batch negatives (15 vs 3)
+# - Higher temperature: Softer similarity (better for few negatives)
+# - Gradient accumulation: Effective batch 64 (stable training)

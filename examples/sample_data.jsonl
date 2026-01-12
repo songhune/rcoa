@@ -1,0 +1,8 @@
+{"text1": "天地玄黃，宇宙洪荒。", "text2": "천지는 검고 누렇고, 우주는 넓고 거칠다.", "category": "philosophy", "source": "千字文"}
+{"text1": "日月盈昃，辰宿列張。", "text2": "해와 달이 차고 기울며, 별들이 벌여 펼쳐진다.", "category": "astronomy", "source": "千字文"}
+{"text1": "The quick brown fox jumps over the lazy dog", "text2": "A swift auburn canine leaps above an idle hound", "category": "paraphrase"}
+{"text1": "Machine learning is a subset of artificial intelligence", "text2": "ML falls under the broader category of AI", "category": "technical"}
+{"text1": "Paris is the capital of France", "text2": "La capitale de la France est Paris", "category": "geography"}
+{"question": "What is photosynthesis?", "answer": "Photosynthesis is the process by which plants convert sunlight into energy", "category": "science"}
+{"problem": "How to sort a list in Python?", "solution": "Use list.sort() or sorted(list)", "category": "programming"}
+{"symptoms": "fever, headache, muscle pain", "diagnosis": "Possible viral infection, consult a doctor", "category": "medical"}

@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# PyTorch
+*.pt
+*.pth
+*.bin
+
+# Checkpoints and models
+checkpoints/
+*.safetensors
+
+# Data
+data/
+*.jsonl
+*.json
+!examples/*.jsonl
+!examples/*.json
+
+# Logs
+logs/
+*.log
+wandb/
+tensorboard_logs/
+
+# Results
+results/
+figures/
+*.png
+*.jpg
+*.pdf
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Config (but keep examples)
+*.yaml
+!config/example_config.yaml
+!config/rcoa_v3_improved.yaml
+
+# Temporary
+tmp/
+temp/
+*.tmp
